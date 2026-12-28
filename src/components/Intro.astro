@@ -1,0 +1,69 @@
+---
+import { site } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<section id="intro" aria-label={site.brand}>
+	<!-- Scroll-gesteuert: Die Scroll-Position bestimmt das Bild des Videos (vor + zurück). -->
+	<div class="stick">
+		<video
+			id="intro-video"
+			muted
+			playsinline
+			preload="auto"
+			disablepictureinpicture
+			poster={`${base}/video/wendepunkt-intro-poster.jpg`}
+			aria-label={`${site.brand} – Logo-Animation`}
+		>
+			<source src={`${base}/video/wendepunkt-scrub.mp4`} type="video/mp4" />
+		</video>
+	</div>
+</section>
+
+<script>
+	const sec = document.getElementById('intro') as HTMLElement | null;
+	const v = document.getElementById('intro-video') as HTMLVideoElement | null;
+	if (sec && v && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		sec.classList.add('scrub');
+		const START = 0; // ab Videobeginn: oben auf der Seite steht das erste Bild (wendepunkt + FOTOGRAFIE)
+		let target = 0, current = 0, raf = 0;
+		const progress = () => {
+			const stickEl = sec.querySelector('.stick') as HTMLElement;
+			const top = parseFloat(getComputedStyle(stickEl).top) || 0; // Höhe, ab der das Logo „kleben“ bleibt
+			const max = sec.offsetHeight - stickEl.offsetHeight;
+			const p = max > 0 ? (scrollY + top - sec.offsetTop) / max : 1;
+			const p0 = max > 0 ? (top - sec.offsetTop) / max : 0; // Position ganz oben: dort soll das Standbild stehen
+			return Math.min(1, Math.max(0, (p - p0) / (1 - p0)));
+		};
+		const tick = () => {
+			raf = 0;
+			if (v.duration) {
+				// Sanft nachziehen – stoppt exakt dort, wo das Scrollen aufhört
+				current += (target - current) * 0.25;
+				if (Math.abs(target - current) < 0.0005) current = target;
+				v.currentTime = Math.min(v.duration - 0.04, START + current * (v.duration - START));
+			}
+			if (current !== target) raf = requestAnimationFrame(tick);
+		};
+		const update = () => {
+			target = progress();
+			if (!raf) raf = requestAnimationFrame(tick);
+		};
+		addEventListener('scroll', update, { passive: true });
+		addEventListener('resize', update);
+		v.addEventListener('loadedmetadata', () => { current = progress(); update(); });
+		update();
+	}
+</script>
+
+<style>
+	#intro { padding: 0; height: auto; }
+	/* Hintergrund explizit setzen, damit der Mischmodus des Videos gegen die Seitenfarbe rechnet */
+	.stick { position: relative; height: min(50vw, calc(100svh - 6rem)); min-height: 320px; overflow: hidden; background: var(--bg); }
+	#intro.scrub { height: calc(min(50vw, 100svh - 6rem) + 1100px); }
+	#intro.scrub .stick { position: sticky; top: 3.5rem; }
+	/* Der Videohintergrund ist #111111, die Seite #111112; "lighten" nimmt pro Pixel den helleren Wert –
+	   so ist der Videohintergrund exakt die Seitenfarbe, ohne sichtbare Kanten. */
+	video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; mix-blend-mode: lighten; }
+/* sehr breite, flache Fenster: nichts abschneiden */
+@media (min-aspect-ratio: 11/6) { video { object-fit: contain; } }
+</style>

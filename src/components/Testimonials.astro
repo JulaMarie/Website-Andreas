@@ -1,0 +1,103 @@
+---
+import { testimonials, reviewLink } from '../data/site';
+---
+<section id="stimmen" class="alt">
+	<div class="wrap">
+		<h2 class="reveal">Rezensionen</h2>
+		{testimonials.length > 0 ? (
+			<div class="list">
+				{testimonials.map((t) => (
+					<figure class="quote reveal">
+						<blockquote>„{t.text}“</blockquote>
+						<figcaption>{t.author}{t.context && <small>{t.context}</small>}</figcaption>
+					</figure>
+				))}
+			</div>
+		) : (
+			<div class="marquee reveal">
+				<div class="track">
+					{[0, 1].map((copy) => (
+						<div class="group" aria-hidden={copy === 1 ? 'true' : undefined}>
+							{'ABCDEFGHIJ'.split('').map((letter) => (
+								<div class="empty">
+									<p>Hier erscheinen in Kürze die ersten Rezensionen und Erfahrungsberichte – direkt von den Paaren, mit ihrem Einverständnis.</p>
+									<p class="name">~{letter}</p>
+								</div>
+							))}
+						</div>
+					))}
+				</div>
+				<button class="nav prev" type="button" aria-label="Vorherige Rezension">‹</button>
+				<button class="nav next" type="button" aria-label="Nächste Rezension">›</button>
+			</div>
+		)}
+		{reviewLink && <a class="btn reveal" href={reviewLink} rel="noopener" target="_blank">Alle Bewertungen auf Google ↗</a>}
+	</div>
+</section>
+<script>
+	const SPEED = 38; // Pixel pro Sekunde, wie in der Galerie
+	const track = document.querySelector<HTMLElement>('#stimmen .track');
+	if (track && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		let a: Animation | undefined;
+		const start = () => {
+			a?.cancel();
+			const w = track.firstElementChild!.getBoundingClientRect().width;
+			a = track.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-w}px)` }], { duration: (w / SPEED) * 1000, iterations: Infinity });
+			const m = track.parentElement!;
+			m.onmouseenter = () => a!.pause();
+			m.onmouseleave = () => a!.play();
+		};
+		start();
+		// Pfeile: Laufband um eine Karte nach links/rechts schieben (weich), danach läuft es weiter
+		const m = track.parentElement!;
+		let busy = false;
+		const shift = (dir: number) => {
+			if (!a || busy) return;
+			const card = track.querySelector<HTMLElement>('.empty')!;
+			const gap = parseFloat(getComputedStyle(card.parentElement!).gap) || 0;
+			const stepMs = ((card.getBoundingClientRect().width + gap) / SPEED) * 1000;
+			const period = Number((a.effect!.getTiming() as EffectTiming).duration);
+			const from = Number(a.currentTime) % period;
+			const t0 = performance.now(), D = 450;
+			busy = true;
+			const frame = (now: number) => {
+				const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+				const v = from + dir * stepMs * e;
+				a!.currentTime = ((v % period) + period) % period + period;
+				if (k < 1) requestAnimationFrame(frame); else busy = false;
+			};
+			requestAnimationFrame(frame);
+		};
+		m.querySelector('.prev')!.addEventListener('click', () => shift(-1));
+		m.querySelector('.next')!.addEventListener('click', () => shift(1));
+		let rt = 0;
+		addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(start, 250); });
+	}
+</script>
+<style>
+	h2 { color: var(--accent); font-size: calc(var(--fs-title) + 47px); margin-bottom: 0; }
+	.list { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(1rem, 2vw, 1.6rem); margin: 2.5rem 0; }
+	.quote { margin: 0; padding: clamp(1.6rem, 3vw, 2.6rem); background: var(--surface); grid-column: span 6; }
+	.quote:nth-child(4n+1) { grid-column: span 7; }
+	.quote:nth-child(4n+2) { grid-column: span 5; }
+	.quote:nth-child(4n+3) { grid-column: span 5; }
+	.quote:nth-child(4n+4) { grid-column: span 7; }
+	@media (max-width: 860px) { .quote, .quote:nth-child(n) { grid-column: 1 / -1; } }
+	blockquote { margin: 0 0 1rem; font: 300 1.5rem/1.35 var(--serif); }
+	figcaption { font: 400 .85rem var(--sans); text-transform: uppercase; letter-spacing: .12em; color: var(--text); }
+	figcaption small { display: block; margin-top: .3rem; color: var(--muted); letter-spacing: .08em; }
+	/* Laufband wie die Galerie: volle Fensterbreite, weicher Rand, 38 px/s */
+	.marquee { width: 100vw; margin: 1.6rem 0 1rem calc(50% - 50vw); overflow: hidden; position: relative; }
+	.marquee::before, .marquee::after { content: ''; position: absolute; top: 0; bottom: 0; width: 6%; z-index: 5; pointer-events: none; }
+	.marquee::before { left: 0; background: linear-gradient(90deg, var(--bg-2), transparent); }
+	.marquee::after { right: 0; background: linear-gradient(270deg, var(--bg-2), transparent); }
+	.track { display: flex; width: max-content; }
+	.group { display: flex; gap: .7rem; padding-right: .7rem; }
+	.empty { margin: 0; flex: none; width: min(30rem, 85vw); padding: 1.1rem 1.3rem; background: var(--surface); color: var(--text); font-size: calc(1.125rem + 4px); line-height: 1.5; }
+	.empty p { margin: 0; }
+	.empty .name { margin-top: 1.5em; text-align: right; color: var(--accent); }
+	.nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: rgba(17,17,18,.45); color: var(--text); font: 400 2.4rem/1 var(--sans); padding: 0 0 .25rem; display: grid; place-items: center; opacity: .9; cursor: pointer; text-shadow: 0 1px 6px rgba(0,0,0,.7); transition: opacity .25s, background .25s; }
+	.nav:hover, .nav:focus-visible { opacity: 1; background: rgba(17,17,18,.8); }
+	.prev { left: 1.2rem; } .next { right: 1.2rem; }
+	@media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; } .nav { display: none; } }
+</style>

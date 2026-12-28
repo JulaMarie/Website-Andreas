@@ -1,0 +1,33 @@
+---
+import Layout from './Layout.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+interface Props { title: string }
+const { title } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Layout title={`${title} – ${site.brand}`} description={`${title} von ${site.brand}`} noindex>
+	<header class="wrap bar">
+		<a href={`${base}/`} class="logo">{site.brand}</a>
+		<a href={`${base}/`} class="back">← Zur Startseite</a>
+	</header>
+	<main class="wrap legal">
+		<h1>{title}</h1>
+		<slot />
+	</main>
+	<Footer />
+</Layout>
+<style>
+	.bar { display: flex; justify-content: space-between; align-items: center; height: 5rem; border-bottom: 1px solid var(--line); max-width: none; }
+	.logo { font-family: var(--serif); font-size: 1.4rem; }
+	.back { font-size: .75rem; text-transform: uppercase; letter-spacing: .2em; color: var(--muted); }
+	.back:hover { color: var(--accent); }
+	.legal { max-width: 780px; padding-top: 4rem; padding-bottom: 6rem; }
+	.legal :global(h1) { font-size: clamp(2.5rem, 6vw, 4rem); margin-bottom: 2rem; }
+	.legal :global(h2) { font-size: 1.9rem; margin: 3rem 0 .8rem; color: var(--accent); }
+	.legal :global(h3) { font-size: 1.4rem; margin: 2rem 0 .5rem; }
+	.legal :global(p), .legal :global(li) { color: #c4c0b8; }
+	.legal :global(a) { color: var(--text); border-bottom: 1px solid var(--accent); }
+	.legal :global(.todo) { background: rgba(201,184,150,.15); padding: 0 .3em; color: var(--accent); }
+	.legal :global(.hint) { border: 1px solid var(--accent); padding: 1rem 1.2rem; font-size: .9rem; color: var(--accent); }
+</style>

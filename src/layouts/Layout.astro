@@ -1,0 +1,40 @@
+---
+import '../styles/global.css';
+interface Props { title: string; description: string; noindex?: boolean }
+const { title, description, noindex = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Schriften werden selbst gehostet (public/fonts) – keine Verbindung zu Google (DSGVO).
+const face = (family: string, file: string, weight: number, style = 'normal') =>
+	`@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};font-display:swap;src:url(${base}/fonts/${file}) format('truetype')}`;
+const fonts = "@font-face{font-family:'Jost';font-weight:100 900;font-display:swap;src:url(" + base + "/fonts/jost.ttf) format('truetype')}"
+	+ "@font-face{font-family:'Allura';font-weight:400;font-display:swap;src:url(" + base + "/fonts/script.ttf) format('truetype')}"
+	+ "@font-face{font-family:'Cormorant Garamond';font-weight:300 700;font-display:swap;src:url(" + base + "/fonts/cormorant.ttf) format('truetype')}";
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#111112" />
+		<meta name="robots" content={noindex ? 'noindex' : 'index, follow'} />
+		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="de_DE" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{canonical && <link rel="canonical" href={canonical} />}
+		<link rel="icon" type="image/png" href={`${base}/favicon.png`} />
+		<link rel="preload" href={`${base}/fonts/jost.ttf`} as="font" type="font/ttf" crossorigin />
+		<style is:inline set:html={fonts}></style>
+		<meta name="geo.region" content="DE-NW" />
+		<meta name="geo.placename" content="Wenden-Hünsborn" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<slot name="head" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>

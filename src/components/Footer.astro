@@ -1,0 +1,45 @@
+---
+import { site } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<footer>
+	<div class="wrap foot">
+		<div class="left">
+			<a class="lock" href={`${base}/`} aria-label={`${site.brand} – Startseite`}>
+				<img src={`${base}/logo/symbol-rahmen.png`} alt="" width="80" height="60" class="logo" />
+				<span class="wm"><b>wendepunkt</b><i>Fotografie</i></span>
+			</a>
+			<p class="small">© {new Date().getFullYear()} · Fotografie aus Wenden</p>
+		</div>
+		<nav aria-label="Rechtliches">
+			<a href={`${base}/impressum`}>Impressum</a>
+			<a href={`${base}/datenschutz`}>Datenschutz</a>
+		</nav>
+		<a href={`${base}/`} class="up" id="to-top">Nach oben ↑</a>
+	</div>
+</footer>
+<script>
+	document.getElementById('to-top')?.addEventListener('click', (e) => {
+		const a = e.currentTarget as HTMLAnchorElement;
+		if (new URL(a.href).pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '')) {
+			e.preventDefault();
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+			history.replaceState(null, '', location.pathname + location.search);
+		}
+	});
+</script>
+<style>
+	footer { border-top: 1px solid var(--line); background: var(--bg); position: relative; z-index: 2; }
+	.foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem 3rem; padding-top: 2.5rem; padding-bottom: 2.5rem; }
+	.lock { display: flex; align-items: center; gap: 1rem; }
+	.logo { height: 3.4rem; width: auto; }
+	.wm { display: grid; justify-items: center; gap: .35rem; }
+	.wm b { font: 400 2rem/1 var(--serif); }
+	.wm i { font: 500 .7rem/1 var(--serif); font-style: normal; letter-spacing: .5em; padding-left: .5em; text-transform: uppercase; color: var(--text); }
+	.big { font: 300 2rem var(--serif); margin: 0; }
+	.small { font: 400 .85rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: .3rem 0 0; }
+	nav { display: flex; gap: 1.8rem; font: 500 .85rem var(--mono); text-transform: uppercase; letter-spacing: .12em; margin-left: auto; }
+	nav a:hover { color: var(--accent); }
+	.up { font: 500 .85rem var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+	.up:hover { color: var(--accent); }
+</style>

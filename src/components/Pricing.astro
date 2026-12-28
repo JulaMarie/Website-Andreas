@@ -1,0 +1,253 @@
+---
+import { otherServices, site } from '../data/site';
+import { cfg, presets, calc, fmt, defaultSel } from '../data/pricing';
+
+const trauungen = Object.entries(cfg.trauung) as [string, { label: string }][];
+const feiern = Object.entries(cfg.feier) as [string, { label: string }][];
+const presetData = presets.map((p) => ({ ...p, price: calc(p.sel).total }));
+---
+<section id="preise">
+	<div class="wrap">
+		<h2 class="reveal">Preise</h2>
+		<p class="lead reveal">Jede Hochzeit ist einzigartig.<br />Wählt eine beliebte Zusammenstellung als Startpunkt oder stellt euer Paket unten komplett selbst zusammen.</p>
+
+		<div class="presets">
+			{presetData.map((p, i) => (
+				<button type="button" class="preset reveal" data-preset={i}>
+					<strong>{p.name}</strong>
+					<span>{p.text}</span>
+					<em>ca. {fmt(p.price)}</em>
+				</button>
+			))}
+		</div>
+
+		<div class="conf-head reveal">
+			<h2>Individuell</h2>
+			<p>Wählt genau das, was ihr für euren Tag möchtet – von der Trauung über die Dauer bis zum Hochzeitsvideo.<br />Euer Richtpreis wird dabei live berechnet.</p>
+		</div>
+
+		<div id="konfigurator" class="conf reveal" data-email={site.email} data-presets={JSON.stringify(presets.map((p) => p.sel))}>
+			<div class="opts">
+				<fieldset>
+					<legend>Trauung</legend>
+					<div class="chips">
+						{trauungen.map(([k, v]) => <label class="chip"><input type="radio" name="trauung" value={k} checked={k === defaultSel.trauung} /><span>{v.label}</span></label>)}
+					</div>
+				</fieldset>
+
+				<fieldset>
+					<legend>Dauer der Begleitung</legend>
+					<div class="chips">
+						{cfg.hoursOptions.map((o) => <label class="chip"><input type="radio" name="hours" value={o.h} checked={o.h === defaultSel.hours} /><span>{o.h} Stunden</span></label>)}
+					</div>
+					<p class="hint" id="hours-hint"></p>
+					<p class="warn" id="hours-warn" hidden></p>
+				</fieldset>
+
+				<fieldset>
+					<legend>Programm</legend>
+					<div class="chips">
+						<label class="chip"><input type="checkbox" name="gettingReady" /><span>Getting Ready</span></label>
+						<label class="chip"><input type="checkbox" name="shooting" /><span>Paarshooting</span></label>
+					</div>
+					<div class="chips" style="margin-top:.7rem">
+						{feiern.map(([k, v]) => <label class="chip"><input type="radio" name="feier" value={k} checked={k === defaultSel.feier} /><span>{v.label}</span></label>)}
+					</div>
+				</fieldset>
+
+				<fieldset>
+					<legend>Bearbeitete Bilder</legend>
+					<div class="chips">
+						{cfg.imageOptions.map((o) => <label class="chip"><input type="radio" name="images" value={o.n} checked={o.n === defaultSel.images} /><span>{o.n} Bilder</span></label>)}
+					</div>
+				</fieldset>
+
+				<fieldset>
+					<legend>Verstärkung <small>(entweder oder)</small></legend>
+					<div class="chips">
+						<label class="chip"><input type="radio" name="helper" value="none" checked /><span>Keine Verstärkung</span></label>
+						<label class="chip"><input type="radio" name="helper" value="photo" /><span>Zweite Fotografin</span></label>
+						<label class="chip"><input type="radio" name="helper" value="video" /><span>Videografin</span></label>
+					</div>
+					<p class="hint">Entweder eine zweite Fotografin oder eine Videografin – jeweils für die gesamte Dauer der Begleitung. Das ist nicht an jedem Termin möglich und hängt von der Verfügbarkeit ab. Vielleicht habt ihr Glück: Fragt einfach an!</p>
+				</fieldset>
+
+				<fieldset>
+					<legend>Hochzeitsvideo</legend>
+					<div class="chips">
+						<label class="chip"><input type="radio" name="video" value="0" checked /><span>Kein Video</span></label>
+						{cfg.videoOptions.map((o) => <label class="chip"><input type="radio" name="video" value={o.min} /><span>{o.min} Minuten</span></label>)}
+					</div>
+					<div class="who" id="video-who" hidden>
+						<p class="lbl">Wer nimmt das Video auf?</p>
+						<div class="chips">
+							<label class="chip"><input type="radio" name="videoWho" value="videographer" checked /><span>Videografin (zusätzliche Person)</span></label>
+							<label class="chip"><input type="radio" name="videoWho" value="self" /><span>Ich filme selbst (Kamera aufgestellt)</span></label>
+						</div>
+						<p class="hint" id="self-hint" hidden>Ich stelle eine Kamera auf und filme zwischendurch selbst mit – ideal, wenn nur eine Person gebucht wird und ihr trotzdem ein Video möchtet. Kameraaufbau und Mehraufwand werden zusätzlich berechnet, der Schnitt ist im Preis der Videolänge enthalten. Weniger Perspektiven als mit eigener Videografin.</p>
+					</div>
+					<p class="hint" id="video-hint" hidden>Für das Hochzeitsvideo wird automatisch eine Videografin für die gesamte Dauer hinzugebucht.</p>
+				</fieldset>
+			</div>
+
+			<aside class="sum" aria-live="polite">
+				<p class="rhead"><b>Wendepunkt-Fotografie</b>Kostenvoranschlag</p>
+				<h3>Eure Zusammenstellung</h3>
+				<ul id="sum-lines"></ul>
+				<p class="total"><small>Richtpreis</small><span id="sum-total"></span></p>
+				<p class="fine">Unverbindlicher Richtpreis, ohne Anfahrt. Den endgültigen Preis besprechen und vereinbaren wir nach einem persönlichen Gespräch. Nachträgliche Zubuchungen sind möglich und werden zusätzlich berechnet.</p>
+				<a class="btn solid" id="sum-mail" href="#kontakt">Unverbindlich anfragen</a>
+			</aside>
+		</div>
+
+		<h3 class="sub reveal">Portraitfotografie &amp; weitere Anfragen</h3>
+		<div class="cards other">
+			{otherServices.map((s) => (
+				<article class="card reveal"><h3>{s.name}</h3><p class="price">{s.price}</p><p class="note">{s.text}</p><a href="#kontakt" class="btn">Anfragen</a></article>
+			))}
+		</div>
+	</div>
+</section>
+
+<script>
+	import { cfg, calc, fmt, type Selection } from '../data/pricing';
+
+	const root = document.getElementById('konfigurator')!;
+	const presetSels: Selection[] = JSON.parse(root.dataset.presets!);
+	const email = root.dataset.email!;
+	const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+	const radio = (n: string) => root.querySelector<HTMLInputElement>(`input[name="${n}"]:checked`)!.value;
+	const box = (n: string) => root.querySelector<HTMLInputElement>(`input[name="${n}"]`)!;
+
+	const read = (): Selection => ({
+		trauung: radio('trauung') as Selection['trauung'],
+		hours: +radio('hours'),
+		gettingReady: box('gettingReady').checked,
+		shooting: box('shooting').checked,
+		feier: radio('feier') as Selection['feier'],
+		images: +radio('images'),
+		secondPhotographer: radio("helper") === "photo",
+		videographer: radio("helper") === "video",
+		video: +radio('video'),
+		videoBySelf: +radio('video') > 0 && radio('videoWho') === 'self',
+	});
+
+	function write(s: Selection) {
+		const setR = (n: string, v: string | number) => (root.querySelector<HTMLInputElement>(`input[name="${n}"][value="${v}"]`)!.checked = true);
+		setR('trauung', s.trauung); setR('hours', s.hours); setR('feier', s.feier); setR('images', s.images); setR('video', s.video); setR('videoWho', s.videoBySelf ? 'self' : 'videographer');
+		box('gettingReady').checked = s.gettingReady;
+		box('shooting').checked = s.shooting;
+		setR("helper", s.videographer ? "video" : s.secondPhotographer ? "photo" : "none");
+	}
+
+	function render() {
+		let s = read();
+		const helper = (v: string) => root.querySelector<HTMLInputElement>(`input[name="helper"][value="${v}"]`)!;
+		// Filmt der Fotograf selbst, gibt es keine Videografin; sonst ist sie bei gewähltem Video Pflicht (entweder-oder)
+		const self = s.videoBySelf;
+		const forced = s.video > 0 && cfg.videoNeedsVideographer && !self;
+		if (forced) helper('video').checked = true;
+		if (self && helper('video').checked) helper('none').checked = true;
+		root.querySelectorAll<HTMLInputElement>('input[name="helper"]').forEach((i) => (i.disabled = forced ? i.value !== 'video' : self && i.value === 'video'));
+		s = read();
+		const r = calc(s);
+		$<HTMLElement>('#video-hint').hidden = !forced;
+		$<HTMLElement>('#video-who').hidden = s.video === 0;
+		$<HTMLElement>('#self-hint').hidden = !self;
+
+		$('#hours-hint').textContent = cfg.hoursOptions.find((o) => o.h === s.hours)?.hint ?? '';
+		const warn = $<HTMLElement>('#hours-warn');
+		warn.hidden = s.hours >= r.recommended;
+		warn.textContent = `Für das gewählte Programm empfehle ich mindestens ${r.recommended} Stunden.`;
+
+		const ul = $('#sum-lines');
+		ul.replaceChildren(...r.lines.filter((l) => l.amount !== 0 || /Trauung|Feier|Shooting|Ready|Bilder/.test(l.label)).map((l) => {
+			const li = document.createElement('li');
+			const a = document.createElement('span'); a.textContent = l.label;
+			const b = document.createElement('span'); b.textContent = l.amount ? fmt(l.amount) : 'inklusive';
+			li.append(a, b);
+			return li;
+		}));
+		$('#sum-total').textContent = `ca. ${fmt(r.total)}`;
+
+		const body = [
+			'Hallo Andreas,', '', 'ich interessiere mich für folgende Zusammenstellung:', '',
+			...r.lines.map((l) => `- ${l.label}${l.amount ? `: ${fmt(l.amount)}` : ''}`),
+			'', `Richtpreis: ca. ${fmt(r.total)} (unverbindlich)`, '',
+			'Datum / Ort der Hochzeit:', 'Anzahl Gäste:', 'Weitere Wünsche:', '', 'Viele Grüße',
+		].join('\n');
+		$<HTMLAnchorElement>('#sum-mail').href = `mailto:${email}?subject=${encodeURIComponent('Anfrage Hochzeitsfotografie')}&body=${encodeURIComponent(body)}`;
+	}
+
+	root.addEventListener('change', render);
+	document.querySelectorAll<HTMLButtonElement>('.preset').forEach((b) =>
+		b.addEventListener('click', () => {
+			write(presetSels[+b.dataset.preset!]);
+			render();
+			root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}),
+	);
+	render();
+</script>
+
+<style>
+	h2 { color: var(--accent); font-size: calc(var(--fs-title) + 47px); margin-bottom: 0; }
+	h2 + .lead { max-width: none; margin: 1.6rem 0 1.6rem; color: var(--text); font-size: clamp(1.2rem, 1.9vw, 1.5rem); line-height: 1.55; }
+
+	/* Zusammenstellungen = Tickets */
+	.presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; }
+	@media (max-width: 980px) { .presets { grid-template-columns: repeat(2, 1fr); } }
+	@media (max-width: 600px) { .presets { grid-template-columns: 1fr; } }
+	.preset { all: unset; box-sizing: border-box; cursor: pointer; position: relative; padding: 1.6rem 1.5rem 1.4rem; display: flex; flex-direction: column; gap: .5rem; transition: transform .3s ease, box-shadow .3s ease, background .25s, opacity .8s; border: 0; background: var(--bg-2); color: var(--text); }
+	.preset:hover, .preset:focus-visible { transform: scale(1.04); z-index: 2; box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+	.preset strong { font: 300 1.7rem/1.05 var(--serif); }
+	.preset span { color: var(--muted); font-size: .92rem; flex: 1; line-height: 1.5; }
+	.preset em { font: 300 1.6rem var(--serif); color: var(--accent); }
+	.preset em::before { content: 'Richtpreis '; font: 500 .85rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-right: .4rem; }
+
+	.conf-head { margin: 5rem 0 2.5rem; }
+	.conf-head h2 { font-size: calc(var(--fs-title) + 35px); }
+	.conf-head p { color: var(--text); font-size: clamp(calc(1.2rem - 1px), calc(1.9vw - 1px), calc(1.5rem - 1px)); line-height: 1.55; margin: 1.6rem 0 0; }
+	.conf { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3.5rem; align-items: start; }
+	fieldset { border: 0; border-top: 1px solid var(--line); padding: 1.7rem 0 1.5rem; margin: 0; min-width: 0; }
+	legend { font: 400 1.7rem var(--serif); padding-right: 1rem; display: flex; align-items: center; gap: .8rem; }
+	legend small { font: 300 .9rem var(--sans); color: var(--text); }
+	.chips { display: flex; flex-wrap: wrap; gap: .6rem; }
+	.chip { position: relative; cursor: pointer; }
+	.chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+	.chip span { display: block; border: 0; padding: .65rem 1.15rem; font: 400 calc(.88rem + 2px) var(--mono); transition: .2s; background: var(--surface); border-radius: 0; }
+	.chip:hover span { filter: brightness(1.15); }
+	.chip input:checked + span { border-color: var(--accent); background: var(--accent); color: var(--ink); font-weight: 500; }
+	.chip input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 3px; }
+	.chip input:disabled + span { opacity: .45; cursor: not-allowed; transform: none; }
+	.who { margin-top: 1.6rem; }
+	.who .lbl { font: 300 .9rem var(--sans); color: var(--text); margin: 0 0 .6rem; }
+	.hint { color: var(--text); font-size: .9rem; margin: 1rem 0 0; max-width: 60ch; }
+	.warn { color: var(--accent); font: 400 .85rem var(--mono); margin: .6rem 0 0; }
+	.warn[hidden], .hint[hidden] { display: none; }
+
+	/* Übersicht = Kassenbon */
+	.sum { position: sticky; top: 6.5rem; background: var(--text); color: var(--ink); padding: 2rem 1.8rem 2rem; font-family: var(--mono); border: 0; }
+	.rhead { text-align: center; margin: 0 0 1.2rem; font-size: .9rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: #4a443c; line-height: 1.6; }
+	.rhead b { display: block; font: 300 1.7rem var(--serif); letter-spacing: 0; text-transform: none; color: var(--ink); }
+	.sum h3 { font: 500 .95rem var(--mono); letter-spacing: .16em; text-transform: uppercase; margin: 0 0 .6rem; padding: .6rem 0; border-top: 1px dashed #b3a998; border-bottom: 1px dashed #b3a998; text-align: center; }
+	#sum-lines { list-style: none; padding: 0; margin: 0; font-size: 1.05rem; font-weight: 400; }
+	#sum-lines :global(li) { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; color: #1c1a17; }
+	#sum-lines :global(li span:last-child) { white-space: nowrap; color: var(--ink); }
+	.total { display: flex; justify-content: space-between; align-items: baseline; margin: 1rem 0 .8rem; padding-top: .9rem; border-top: 2px solid var(--ink); }
+	.total small { font-size: .9rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+	.total span { font: 300 2.5rem var(--serif); color: #9c6b43; }
+	.fine { font-size: .9rem; font-weight: 400; color: #4a443c; line-height: 1.55; margin: 0; }
+		.sum .btn { display: block; text-align: center; margin-top: 1.2rem; background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: none; }
+	.sum .btn:hover { background: var(--accent); color: var(--ink); border-color: var(--accent); box-shadow: none; }
+
+	.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.6rem; }
+	.card { border: 0; padding: 2rem; display: flex; flex-direction: column; background: var(--surface); transition: border-color .3s; }
+	.card h3 { font-size: 2rem; }
+	.note { color: var(--text); font-size: 1.05rem; line-height: 1.55; margin: .6rem 0 1.5rem; flex: 1; }
+	.price { font: 300 2.4rem/1 var(--serif); color: var(--accent); margin: 1rem 0 0; }
+	.card .btn { text-align: center; }
+	.sub { font-family: var(--script); font-weight: 400; letter-spacing: 0; color: var(--accent); font-size: calc(var(--fs-title) + 25px); line-height: 1.1; margin: 4rem 0 2rem; padding-top: 4rem; border-top: 1px solid var(--accent); }
+
+	@media (max-width: 900px) { .conf { grid-template-columns: 1fr; } .sum { position: static; } }
+</style>

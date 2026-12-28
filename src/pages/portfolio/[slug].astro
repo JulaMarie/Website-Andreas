@@ -1,0 +1,108 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { site } from '../../data/site';
+import { albums, formatDate } from '../../data/albums';
+export function getStaticPaths() {
+	return albums.map((album) => ({ params: { slug: album.slug }, props: { album } }));
+}
+const { album } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const photos = album.photos.map((p, i) => ({
+	...p,
+	i,
+	src: p.src ? `${base}/${p.src}` : '',
+	alt: p.alt ?? `${album.title} ${formatDate(album.date)} – Bild ${i + 1}`,
+}));
+---
+<Layout title={`${album.title} ${formatDate(album.date)} – Portfolio – ${site.brand}`} description={`${album.title} vom ${formatDate(album.date)}: alle Bilder im Album von ${site.brand}.`}>
+	<Header />
+	<main class="wrap page">
+		<a class="back" href={`${base}/portfolio/`}>← Alle Alben</a>
+		<h1>{album.title}</h1>
+		<p class="lead">{album.category} · {formatDate(album.date)}{album.text && <><br />{album.text}</>}</p>
+
+		<div class="masonry">
+			{photos.map((p) => (
+				<figure>
+					<button class="open" data-i={p.i} aria-label={`Bild ${p.i + 1} vergrößern`}>
+						<div class="ph scene" style={`aspect-ratio:${p.ratio};--h:${p.hue}`}>
+							{p.src ? <img src={p.src} alt={p.alt} loading="lazy" /> : <span class="soon">Foto folgt</span>}
+						</div>
+					</button>
+				</figure>
+			))}
+		</div>
+		<script type="application/json" id="pdata" set:html={JSON.stringify(photos)} />
+	</main>
+	<Footer />
+
+	<dialog id="lb" aria-label="Bildansicht">
+		<button class="close" aria-label="Schließen">×</button>
+		<button class="nav prev" aria-label="Zurück">‹</button>
+		<div class="stage"></div>
+		<button class="nav next" aria-label="Weiter">›</button>
+		<p class="cap"></p>
+	</dialog>
+</Layout>
+
+<script>
+	type P = { src: string; ratio: number; hue: number; alt: string };
+	const data: P[] = JSON.parse(document.getElementById('pdata')!.textContent!);
+	const lb = document.getElementById('lb') as HTMLDialogElement;
+	const stage = lb.querySelector('.stage')!;
+	const cap = lb.querySelector('.cap')!;
+	let idx = 0;
+	function show(n: number) {
+		idx = (n + data.length) % data.length;
+		const p = data[idx];
+		stage.replaceChildren();
+		if (p.src) {
+			const img = document.createElement('img');
+			img.src = p.src; img.alt = p.alt; stage.append(img);
+		} else {
+			const d = document.createElement('div');
+			d.className = 'scene big'; d.style.cssText = `aspect-ratio:${p.ratio};--h:${p.hue}`;
+			stage.append(d);
+		}
+		cap.textContent = `${idx + 1} / ${data.length}`;
+	}
+	document.querySelectorAll<HTMLElement>('.open').forEach((b) =>
+		b.addEventListener('click', () => { show(Number(b.dataset.i)); lb.showModal(); }));
+	lb.querySelector('.close')!.addEventListener('click', () => lb.close());
+	lb.querySelector('.prev')!.addEventListener('click', () => show(idx - 1));
+	lb.querySelector('.next')!.addEventListener('click', () => show(idx + 1));
+	lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+	lb.addEventListener('keydown', (e) => {
+		if (e.key === 'ArrowLeft') show(idx - 1);
+		if (e.key === 'ArrowRight') show(idx + 1);
+	});
+</script>
+
+<style>
+	.page { padding-top: 9rem; padding-bottom: var(--sec); }
+	.back { display: inline-block; margin-bottom: 2rem; font: 400 14px var(--sans); text-transform: uppercase; letter-spacing: .2em; color: var(--muted); }
+	.back:hover { color: var(--accent); }
+	h1 { font-family: var(--script); font-weight: 400; letter-spacing: 0; color: var(--accent); font-size: calc(var(--fs-title) + 47px); line-height: 1.15; margin-bottom: 0; }
+	.lead { max-width: none; margin: 1.6rem 0 2.5rem; color: var(--text); font-size: clamp(1.2rem, 1.9vw, 1.5rem); line-height: 1.55; }
+	.masonry { columns: 3 22rem; column-gap: .7rem; margin-top: 2.5rem; }
+	figure { margin: 0 0 .7rem; break-inside: avoid; }
+	.open { all: unset; display: block; width: 100%; cursor: zoom-in; }
+	.open:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+	.open { transition: transform .3s ease, box-shadow .3s ease; }
+	.open:hover, .open:focus-visible { transform: scale(1.025); position: relative; z-index: 2; box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+	.soon { position: absolute; z-index: 2; left: .9rem; bottom: .7rem; font: 400 14px var(--sans); text-transform: uppercase; letter-spacing: .12em; color: rgba(255,255,255,.7); }
+
+	dialog { border: 0; padding: 0; background: rgba(12,11,10,.97); color: var(--text); width: 100vw; height: 100vh; max-width: none; max-height: none; }
+	dialog[open] { display: grid; grid-template-columns: 4rem 1fr 4rem; grid-template-rows: 1fr auto; align-items: center; }
+	dialog::backdrop { background: #000; }
+	.stage { grid-column: 2; height: 80vh; display: grid; place-items: center; min-height: 0; }
+	.stage :global(img) { max-height: 80vh; max-width: 100%; object-fit: contain; }
+	.stage :global(.big) { height: 78vh; width: auto; max-width: 100%; }
+	.cap { grid-column: 2; text-align: center; font: 400 14px var(--sans); letter-spacing: .2em; text-transform: uppercase; margin: 0 0 1.8rem; color: var(--text); }
+	.nav, .close { background: none; border: 0; color: var(--text); font-size: 3rem; cursor: pointer; line-height: 1; opacity: .9; transition: .3s; }
+	.nav:hover, .close:hover { opacity: 1; color: var(--accent); }
+	.prev { grid-column: 1; grid-row: 1; } .next { grid-column: 3; grid-row: 1; }
+	.close { position: absolute; top: 1.4rem; right: 4rem; z-index: 2; }
+</style>

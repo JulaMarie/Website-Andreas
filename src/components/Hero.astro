@@ -1,0 +1,29 @@
+---
+import { site } from '../data/site';
+const [pre, post] = site.headline.split('Zeitlos');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<section id="hero" class="alt">
+	<img class="mark" src={`${base}/logo/symbol.png`} alt="" aria-hidden="true" />
+	<div class="wrap grid">
+		<div class="content">
+			<h1 class="headline">{pre}<em>Zeitlos</em>{post}</h1>
+			<p class="intro">{site.intro}</p>
+		</div>
+
+	</div>
+</section>
+
+<style>
+	#hero { min-height: 0; display: block; padding: var(--sec) 0; overflow: hidden; position: relative; }
+	.mark { position: absolute; right: max(0px, calc((100vw - var(--max)) / 2 - 6rem)); top: 50%; transform: translateY(-50%); width: min(42vw, 560px); opacity: .07; pointer-events: none; user-select: none; }
+	.grid { position: relative; z-index: 1; }
+	.grid { width: 100%; }
+
+	.headline { font: 300 clamp(3.6rem, 9.5vw, 9rem)/.9 var(--serif); margin: 0; max-width: 12ch; letter-spacing: -.045em; word-spacing: -.12em; animation: rise 1.1s ease both; }
+	.headline em { font-style: normal; color: var(--accent); }
+	@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+	.intro { max-width: 46ch; color: var(--text); font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.55; margin: 2rem 0 0; }
+	@media (prefers-reduced-motion: reduce) { .headline { animation: none; } }
+</style>

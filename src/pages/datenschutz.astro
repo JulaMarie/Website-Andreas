@@ -1,0 +1,68 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { site, legal as l } from '../data/site';
+---
+<LegalLayout title="Datenschutzerklärung">
+	<p class="hint">Entwurf: Platzhalter in <code>src/data/site.ts</code> ersetzen. Die Erklärung passt zum aktuellen Stand der Website (keine Cookies, kein Tracking, selbst gehostete Schriften, Kontakt per E-Mail oder Telefon). Sobald Analytics, Newsletter, Formular-Dienste, Karten, eingebettete Videos o. Ä. hinzukommen, muss sie ergänzt werden. Bitte rechtlich prüfen lassen.</p>
+
+	<h2>1. Verantwortlicher</h2>
+	<p>
+		Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:<br />
+		<span class:list={{ todo: l.owner.startsWith('[') }}>{l.owner}</span>,
+		<span class:list={{ todo: l.street.startsWith('[') }}>{l.street}</span>,
+		<span class:list={{ todo: l.city.startsWith('[') }}>{l.city}</span>, {l.country}<br />
+		E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a> · Telefon: {site.phone}
+	</p>
+
+	<h2>2. Überblick</h2>
+	<p>Diese Website verwendet <strong>keine Cookies</strong>, keine Tracking- oder Analysedienste und keine Werbenetzwerke. Es werden keine Inhalte von Drittservern nachgeladen (Schriften, Skripte und Bilder werden von derselben Domain ausgeliefert). Personenbezogene Daten verarbeite ich nur, soweit dies zur Bereitstellung der Website und zur Bearbeitung eurer Anfragen erforderlich ist.</p>
+
+	<h2>3. Hosting über GitHub Pages</h2>
+	<p>Diese Website wird bei <strong>{l.hosting}</strong> gehostet. Beim Aufruf der Seite verarbeitet der Hosting-Anbieter technisch notwendige Daten in Server-Logfiles, insbesondere: IP-Adresse, Datum und Uhrzeit des Abrufs, angeforderte Seite, übertragene Datenmenge, Browsertyp und -version, Betriebssystem sowie die Referrer-URL. Die Verarbeitung ist erforderlich, um die Website auszuliefern und die Sicherheit und Stabilität zu gewährleisten.</p>
+	<p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten Bereitstellung des Webangebots).</p>
+	<p><strong>Drittlandübermittlung:</strong> GitHub ist ein Unternehmen mit Sitz in den USA. Eine Übermittlung von Daten in die USA ist nicht auszuschließen. GitHub ist nach meiner Kenntnis unter dem EU-US Data Privacy Framework zertifiziert und hat Standardvertragsklauseln der EU-Kommission abgeschlossen. Weitere Informationen: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub-Datenschutzerklärung</a>.</p>
+	<p>Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung bzw. entsprechende Vertragsbedingungen nach Art. 28 DSGVO. <span class="todo">Bitte prüfen: aktuelle Zertifizierung und vertragliche Grundlage bei GitHub verifizieren.</span></p>
+
+	<h2>4. Schriftarten</h2>
+	<p>Die verwendeten Schriftarten (Cormorant Garamond, Inter) sind lokal auf dem Server eingebunden. Es erfolgt keine Verbindung zu Google oder anderen Schriftenanbietern.</p>
+
+	<h2>5. Kontaktaufnahme</h2>
+	<h3>Per E-Mail, Telefon oder Instagram</h3>
+	<p>Diese Website enthält kein Kontaktformular. Wenn ihr mich per E-Mail oder Telefon kontaktiert, verarbeite ich die von euch mitgeteilten Daten (z. B. Name, Kontaktdaten, Termin, Nachrichteninhalt) zur Bearbeitung eurer Anfrage.</p>
+	<p>Ich verwende diese Daten ausschließlich, um eure Anfrage zu beantworten und ein Angebot zu erstellen. <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen bzw. Vertragsdurchführung), im Übrigen Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Bearbeitung von Anfragen).</p>
+	<p><strong>Speicherdauer:</strong> Anfragen, die zu keinem Auftrag führen, lösche ich spätestens nach 12 Monaten. Kommt ein Vertrag zustande, speichere ich die Daten für die Dauer der Auftragsabwicklung und danach so lange, wie handels- und steuerrechtliche Aufbewahrungspflichten (6 bzw. 10 Jahre, §§ 147 AO, 257 HGB) bestehen.</p>
+	<p>Hinweis: Die Übertragung per E-Mail kann Sicherheitslücken aufweisen. Ein lückenloser Schutz vor dem Zugriff durch Dritte ist nicht möglich.</p>
+
+	<h2>5a. Preiskonfigurator</h2>
+	<p>Der Preiskonfigurator auf dieser Website rechnet ausschließlich lokal in eurem Browser. Eure Auswahl wird nicht an mich oder einen Server übertragen und nicht gespeichert. Erst wenn ihr auf „Unverbindlich anfragen“ klickt, öffnet sich euer E-Mail-Programm mit einer vorausgefüllten Nachricht, die ihr selbst absendet.</p>
+
+	<h2>6. Verarbeitung im Rahmen von Fotoaufträgen</h2>
+	<p>Wenn ihr mich als Fotografen beauftragt, verarbeite ich die zur Vertragsdurchführung nötigen Daten (Kontaktdaten, Rechnungsdaten, Termin- und Ortsangaben) sowie die entstehenden Fotografien. Die Bilder liefere ich über eine Online-Galerie oder Datenträger aus. Sofern ich dafür einen externen Dienstleister einsetze, informiere ich euch vorab gesondert. Eine Veröffentlichung von Fotografien (z. B. Portfolio, Social Media) erfolgt <strong>nur mit eurer ausdrücklichen Einwilligung</strong> (Art. 6 Abs. 1 lit. a DSGVO, § 22 KUG), die ihr jederzeit mit Wirkung für die Zukunft widerrufen könnt. Das Gleiche gilt für Gäste, die auf Bildern erkennbar sind – hierüber sprecht bitte mit euren Gästen oder wendet euch an mich.</p>
+
+	<h2>7. Externe Links</h2>
+	<p>Diese Website enthält Links zu externen Angeboten, z. B. zu Instagram ({site.instagram}). Es handelt sich um reine Links, nicht um eingebettete Inhalte: Beim bloßen Besuch dieser Website werden keine Daten an diese Anbieter übermittelt. Erst wenn ihr den Link anklickt, gelten die Datenschutzbestimmungen des jeweiligen Anbieters.</p>
+
+	<h2>8. Eure Rechte</h2>
+	<p>Ihr habt gegenüber mir folgende Rechte hinsichtlich der euch betreffenden personenbezogenen Daten:</p>
+	<ul>
+		<li>Auskunft (Art. 15 DSGVO)</li>
+		<li>Berichtigung (Art. 16 DSGVO)</li>
+		<li>Löschung (Art. 17 DSGVO)</li>
+		<li>Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
+		<li>Datenübertragbarkeit (Art. 20 DSGVO)</li>
+		<li>Widerspruch gegen die Verarbeitung (Art. 21 DSGVO)</li>
+		<li>Widerruf erteilter Einwilligungen mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)</li>
+	</ul>
+	<p><strong>Widerspruchsrecht:</strong> Soweit ich Daten auf Grundlage berechtigter Interessen (Art. 6 Abs. 1 lit. f DSGVO) verarbeite, könnt ihr aus Gründen, die sich aus eurer besonderen Situation ergeben, jederzeit widersprechen.</p>
+	<p>Zur Ausübung eurer Rechte genügt eine formlose Nachricht an <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+
+	<h2>9. Beschwerderecht bei einer Aufsichtsbehörde</h2>
+	<p>Ihr habt das Recht, euch bei einer Datenschutz-Aufsichtsbehörde zu beschweren, wenn ihr der Ansicht seid, dass die Verarbeitung eurer Daten gegen die DSGVO verstößt. Zuständig ist die Aufsichtsbehörde des Bundeslandes, in dem ich meinen Sitz habe: Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen, Kavalleriestraße 2–4, 40213 Düsseldorf (<a href="https://www.ldi.nrw.de" target="_blank" rel="noopener">www.ldi.nrw.de</a>).</p>
+
+	<h2>10. Datensicherheit</h2>
+	<p>Diese Website wird ausschließlich verschlüsselt per HTTPS ausgeliefert. Ob eine Verbindung verschlüsselt ist, erkennt ihr am Schloss-Symbol in der Adresszeile eures Browsers.</p>
+
+	<h2>11. Aktualität und Änderung</h2>
+	<p>Ich passe diese Datenschutzerklärung an, wenn sich die Website oder die Rechtslage ändert. Es gilt die jeweils aktuelle Fassung.</p>
+	<p style="margin-top:3rem;font-size:.85rem">Stand: {l.updated}</p>
+</LegalLayout>

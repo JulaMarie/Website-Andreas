@@ -1,0 +1,56 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { site, legal as l } from '../data/site';
+---
+<LegalLayout title="Impressum">
+	<p class="hint">Entwurf: Bitte alle markierten Platzhalter in <code>src/data/site.ts</code> ersetzen und den Text rechtlich prüfen lassen.</p>
+
+	<h2>Angaben gemäß § 5 DDG</h2>
+	<p>
+		<span class:list={{ todo: l.owner.startsWith('[') }}>{l.owner}</span><br />
+		{l.businessName && <><span class:list={{ todo: l.businessName.startsWith('[') }}>{l.businessName}</span><br /></>}
+		<span class:list={{ todo: l.street.startsWith('[') }}>{l.street}</span><br />
+		<span class:list={{ todo: l.city.startsWith('[') }}>{l.city}</span><br />
+		{l.country}
+	</p>
+
+	<h2>Kontakt</h2>
+	<p>
+		Telefon: <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a><br />
+		E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
+	</p>
+
+	<h2>Umsatzsteuer</h2>
+	{l.smallBusiness ? (
+		<p>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).</p>
+	) : (
+		<p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: <span class:list={{ todo: l.vatId.startsWith('[') }}>{l.vatId}</span></p>
+	)}
+
+	{l.chamber && (<>
+		<h2>Berufsrechtliche Angaben</h2>
+		<p>{l.chamber}</p>
+	</>)}
+
+	{l.editorial && (<>
+		<h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+		<p><span class:list={{ todo: l.owner.startsWith('[') }}>{l.owner}</span>, Anschrift wie oben</p>
+	</>)}
+
+	<h2>Verbraucherstreitbeilegung</h2>
+	<p>Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+
+	<h2>Haftung für Inhalte</h2>
+	<p>Als Diensteanbieter bin ich nach den allgemeinen Gesetzen für eigene Inhalte auf diesen Seiten verantwortlich. Ich bin jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen. Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben unberührt. Eine Haftung ist jedoch erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden entsprechender Rechtsverletzungen werde ich diese Inhalte umgehend entfernen.</p>
+
+	<h2>Haftung für Links</h2>
+	<p>Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte ich keinen Einfluss habe. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Zum Zeitpunkt der Verlinkung waren keine Rechtsverstöße erkennbar. Bei Bekanntwerden von Rechtsverletzungen werde ich derartige Links umgehend entfernen.</p>
+
+	<h2>Urheberrecht</h2>
+	<p>Alle Fotografien, Texte und Gestaltungselemente auf dieser Website unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung von {l.owner}. Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet. Soweit Inhalte nicht vom Betreiber erstellt wurden, werden die Urheberrechte Dritter beachtet. Sollte dir trotzdem eine Urheberrechtsverletzung auffallen, bitte ich um einen Hinweis – bei Bekanntwerden werde ich derartige Inhalte umgehend entfernen.</p>
+
+	<h2>Bildnachweis</h2>
+	<p>Sämtliche Fotografien: © {new Date().getFullYear()} {l.owner}. Die abgebildeten Personen haben der Veröffentlichung zugestimmt.</p>
+
+	<p style="margin-top:3rem;font-size:.85rem">Stand: {l.updated}</p>
+</LegalLayout>

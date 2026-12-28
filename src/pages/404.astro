@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Layout title={`Seite nicht gefunden – ${site.brand}`} description="Diese Seite existiert nicht." noindex>
+	<main>
+		<span class="eyebrow">Fehler 404</span>
+		<h1>Diese Seite gibt es <em>nicht.</em></h1>
+		<p>Der Link ist veraltet oder die Adresse falsch geschrieben. Auf der Startseite findet ihr alles Weitere.</p>
+		<a class="btn solid" href={`${base}/`}>Zurück zur Startseite</a>
+	</main>
+</Layout>
+<style>
+	main { min-height: 100svh; display: grid; place-content: center; justify-items: center; text-align: center; gap: 1.5rem; padding: 2rem; }
+	h1 { font-size: clamp(2.6rem, 8vw, 6rem); max-width: 14ch; }
+	h1 em { color: var(--accent); }
+	p { color: var(--muted); max-width: 44ch; margin: 0; }
+</style>
